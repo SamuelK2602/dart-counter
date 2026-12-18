@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10151c">
+<title>Dart Counter – 501</title>
+<style>
+:root{color-scheme:dark;--bg:#10151c;--panel:#1a222d;--panel2:#222d3a;--muted:#9eacba;--text:#f4f7fa;--green:#57d69a;--red:#ff7272;--line:#344252}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b2b36 0,#10151c 55%);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:760px;margin:auto;padding:22px 16px 40px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.brand{font-weight:900;letter-spacing:.13em;font-size:14px}.tag{color:var(--green);font-size:12px;border:1px solid #34765c;border-radius:99px;padding:6px 10px}
+h1{font-size:clamp(28px,6vw,42px);margin:0 0 4px} .sub{color:var(--muted);margin:0 0 22px}
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:12px}.player{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;position:relative;overflow:hidden}.player.active{border:2px solid var(--green);padding:17px;box-shadow:0 0 0 3px #57d69a18}.name{font-size:12px;letter-spacing:.12em;color:var(--muted);font-weight:700}.score{font-size:clamp(54px,12vw,76px);font-weight:850;line-height:1.15;letter-spacing:-.05em;margin:8px 0}.turn{color:var(--green);font-size:12px;font-weight:800;min-height:18px}.stats{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}.section-title{font-size:12px;color:var(--muted);font-weight:800;letter-spacing:.12em;margin-bottom:12px}
+.microw{display:flex;align-items:center;gap:12px}.mic{width:58px;height:58px;border:0;border-radius:50%;background:var(--green);color:#082116;font-size:24px;cursor:pointer;flex:none}.mic.listening{background:var(--red);color:#260707;animation:pulse 1.4s infinite}@keyframes pulse{50%{box-shadow:0 0 0 10px #ff727222}}.mic:disabled{opacity:.5}.mictext{flex:1}.mictext strong{display:block}.muted{color:var(--muted);font-size:13px}.heard{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--panel2);color:var(--muted);font-size:14px;min-height:42px}
+.manual{display:flex;gap:8px;margin-top:12px}.manual input{min-width:0;flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:12px;font-size:17px}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer}.btn.primary{background:var(--green);color:#082116;border-color:var(--green)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.message{margin-top:12px;min-height:22px;font-size:14px;color:var(--muted)}.message.good{color:var(--green)}.message.bad{color:var(--red)}
+.history{display:flex;flex-direction:column;gap:7px}.entry{display:flex;justify-content:space-between;gap:10px;padding:9px 10px;background:var(--panel2);border-radius:9px;font-size:14px}.entry small{color:var(--muted)}.empty{color:var(--muted);font-size:14px}
+.footer{margin-top:18px;color:var(--muted);font-size:12px;line-height:1.5}.settings{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.settings select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px}
+@media(max-width:440px){main{padding:16px 12px 30px}.player{padding:13px}.player.active{padding:12px}.score{font-size:55px}.manual .btn{padding:10px}}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><div class="brand">🎯 DART COUNTER</div><div class="tag">501 · DOUBLE OUT</div></div>
+ <h1>501 Punkte</h1><p class="sub">Zwei Spieler · Punkte pro Aufnahme ansagen</p>
+ <section class="scores">
+  <article class="player active" id="p0"><div class="name">SPIELER 1</div><div class="score" id="s0">501</div><div class="turn" id="t0">● AM ZUG</div><div class="stats"><span>Aufnahmen</span><b id="n0">0</b></div></article>
+  <article class="player" id="p1"><div class="name">SPIELER 2</div><div class="score" id="s1">501</div><div class="turn" id="t1"></div><div class="stats"><span>Aufnahmen</span><b id="n1">0</b></div></article>
+ </section>
+ <section class="card">
+  <div class="section-title">SPRACHEINGABE</div>
+  <div class="microw"><button class="mic" id="mic" aria-label="Mikrofon starten">🎙</button><div class="mictext"><strong id="micTitle">Automatisch zuhören</strong><div class="muted" id="micHint">Mikrofon starten und danach z. B. „60“ oder „einhundertachtzig“ sagen.</div></div></div>
+  <div class="actions" style="margin-top:10px"><button class="btn" id="permission">🎤 Mikrofon-Berechtigung anfragen</button><span class="muted" id="permissionStatus">Noch nicht geprüft</span></div>
+  <div class="heard" id="heard">Erkannte Ansage erscheint hier …</div>
+  <div class="manual"><input id="manualScore" type="number" min="0" max="180" inputmode="numeric" placeholder="Punkte (0–180)"><button class="btn primary" id="add">Eintragen</button></div>
+  <div class="message" id="message" aria-live="polite">Hinweis: Pro Zug die Summe deiner drei Darts ansagen.</div>
+  <div class="actions"><button class="btn" id="undo" disabled>↶ Rückgängig</button><button class="btn" id="next" disabled>Nächster Spieler →</button><button class="btn" id="reset">Neues Spiel</button></div>
+ </section>
+ <section class="card">
+  <div class="section-title">LETZTE AUFNAHMEN</div><div class="history" id="history"><div class="empty">Noch keine Würfe eingetragen.</div></div>
+ </section>
+ <div class="footer">Die Schaltfläche „Mikrofon-Berechtigung anfragen“ testet den Mikrofonzugriff ausdrücklich. Manche Android-Chrome-Versionen erlauben Mikrofonzugriff oder Spracherkennung nicht für lokal geöffnete HTML-Dateien (file://); dann ist HTTPS oder localhost erforderlich. Wenn die automatische Erkennung nicht verfügbar ist, kannst du die Punkte unten eintippen. Bei einem möglichen Checkout bitte bestätigen, dass der letzte Dart ein Doppel war.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let scores=[501,501], visits=[0,0], current=0, history=[], finished=false, recognition=null, listening=false, awaitingDouble=false;
+const supported=('webkitSpeechRecognition' in window)||('SpeechRecognition' in window);
+function render(){
+ for(let i=0;i<2;i++){ $('s'+i).textContent=scores[i];$('n'+i).textContent=visits[i];$('p'+i).classList.toggle('active',i===current&&!finished);$('t'+i).textContent=finished?(scores[i]===0?'SIEGER':''):(i===current?'● AM ZUG':'');}
+ $('undo').disabled=!history.length;$('next').disabled=finished||awaitingDouble;
+ $('history').innerHTML=history.length?history.slice().reverse().slice(0,8).map(h=>`<div class="entry"><span><b>Spieler ${h.player+1}</b> · ${h.points} Punkte <small>${h.note}</small></span><b>${h.before} → ${h.after}</b></div>`).join(''):'<div class="empty">Noch keine Würfe eingetragen.</div>';
+}
+function msg(text,type=''){ $('message').textContent=text;$('message').className='message '+type; }
+function addScore(points,source=''){
+ if(finished||awaitingDouble)return;
+ if(!Number.isInteger(points)||points<0||points>180){msg('Bitte eine Zahl zwischen 0 und 180 ansagen.','bad');return;}
+ const before=scores[current], after=before-points;
+ if(after<0||after===1){history.push({player:current,points,before,after:before,note:'Bust'});visits[current]++;msg(`Bust! ${points} Punkte zählen nicht. Spieler ${current+1} bleibt bei ${before}.`,'bad');current=1-current;render();return;}
+ if(after===0){
+   history.push({player:current,points,before,after:0,note:'Checkout-Prüfung'});visits[current]++;
+   scores[current]=0;awaitingDouble=true;render();
+   $('message').innerHTML=`Checkout! <b>War der letzte Dart ein Doppel?</b> <button class="btn primary" id="yesDouble">Ja, Spiel gewonnen</button> <button class="btn" id="noDouble">Nein – Bust</button>`;
+   $('yesDouble').onclick=()=>{awaitingDouble=false;finished=true;msg(`Spieler ${current+1} gewinnt! 🎯`,'good');render();};
+   $('noDouble').onclick=()=>{scores[current]=before;history[history.length-1].after=before;history[history.length-1].note='Bust – kein Doppel';awaitingDouble=false;current=1-current;msg('Kein Doppel – Bust. Punkte zurückgesetzt.');render();};
+   return;
+ }
+ scores[current]=after;visits[current]++;history.push({player:current,points,before,after,note:source?'Sprache':'manuell'});
+ msg(`Spieler ${current+1}: ${points} Punkte – Rest ${after}.`,'good');current=1-current;render();
+}
+function parseGerman(s){
+ s=s.toLowerCase().replace(/[.,!?]/g,' ').replace(/\s+/g,' ').trim();
+ const digit=s.match(/\b(180|1[0-7]\d|[1-9]?\d|0)\b/);if(digit)return Number(digit[0]);
+ const units={'null':0,'ein':1,'eins':1,'eine':1,'zwei':2,'drei':3,'vier':4,'fünf':5,'fuenf':5,'sechs':6,'sieben':7,'acht':8,'neun':9};
+ const teens={'zehn':10,'elf':11,'zwölf':12,'zwoelf':12,'dreizehn':13,'vierzehn':14,'fünfzehn':15,'fuenfzehn':15,'sechzehn':16,'siebzehn':17,'achtzehn':18,'neunzehn':19};
+ const tens={'zwanzig':20,'dreißig':30,'dreissig':30,'vierzig':40,'fünfzig':50,'fuenfzig':50,'sechzig':60,'siebzig':70,'achtzig':80,'neunzig':90};
+ const words=s.split(' ');let total=0,part=0;
+ for(let i=0;i<words.length;i++){let w=words[i];if(w==='hundert'||w==='hundertund'){part=(part||1)*100;continue;}
+  if(teens[w]!==undefined){part+=teens[w];continue;}
+  if(tens[w]!==undefined){part+=tens[w];continue;}
+  if(units[w]!==undefined){if(i+1<words.length&&tens[words[i+1]]!==undefined)part+=units[w]+tens[words[++i]];else part+=units[w];continue;}
+  if(w==='und')continue;
+ }
+ total+=part;return total<=180?total:null;
+}
+function handleTranscript(text){
+ $('heard').textContent='Erkannt: „'+text+'“';
+ const n=parseGerman(text);
+ if(n===null){msg('Zahl nicht sicher erkannt. Bitte wiederholen oder manuell eintragen.','bad');return;}
+ addScore(n,'voice');
+}
+async function requestMicPermission(){
+ const status=$('permissionStatus');
+ if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+   status.textContent='Nicht verfügbar: lokale Datei / Browser unterstützt die Anfrage nicht.';
+   msg('Chrome kann für diese lokale Datei keine Mikrofonanfrage bereitstellen. Eine HTTPS-Adresse oder localhost ist nötig.','bad');
+   return;
+ }
+ try{
+   const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+   stream.getTracks().forEach(track=>track.stop());
+   status.textContent='Mikrofon freigegeben ✓';
+   msg('Mikrofonzugriff wurde erlaubt. Jetzt auf das große Mikrofon tippen und Punkte ansagen.','good');
+ }catch(e){
+   status.textContent='Zugriff verweigert ('+e.name+')';
+   let hint=e.name==='NotAllowedError'?'Chrome hat den Zugriff blockiert. Prüfe Android-App-Berechtigung und Chrome-Mikrofonzugriff.':
+            e.name==='NotFoundError'?'Kein Mikrofon gefunden.':
+            'Mikrofon konnte nicht geöffnet werden: '+e.message;
+   msg(hint,'bad');
+ }
+}
+$('permission').onclick=requestMicPermission;
+function startRecognition(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){msg('Spracherkennung wird in diesem Browser nicht unterstützt. Bitte Chrome/Edge nutzen oder manuell eintragen.','bad');return;}
+ if(!recognition){recognition=new SR();recognition.lang='de-DE';recognition.continuous=true;recognition.interimResults=false;
+  recognition.onresult=e=>{let r=e.results[e.results.length-1];if(r.isFinal)handleTranscript(r[0].transcript);};
+  recognition.onerror=e=>{if(e.error!=='no-speech'&&e.error!=='aborted')msg('Mikrofonfehler: '+e.error+'. Prüfe die Berechtigung.','bad');};
+  recognition.onend=()=>{if(listening&&!finished){try{recognition.start();}catch(e){}}else updateMic();};
+ }
+ listening=true;try{recognition.start();}catch(e){}updateMic();msg('Ich höre zu. Sage nach deiner Aufnahme die Gesamtpunktzahl.','good');
+}
+function stopRecognition(){listening=false;if(recognition)recognition.stop();updateMic();}
+function updateMic(){$('mic').classList.toggle('listening',listening);$('mic').textContent=listening?'■':'🎙';$('micTitle').textContent=listening?'Mikrofon aktiv':'Automatisch zuhören';$('micHint').textContent=listening?'Nach jeder Aufnahme die Summe ansagen.':'Tippe auf das Mikrofon, um die Erkennung zu starten.';}
+$('mic').onclick=()=>listening?stopRecognition():startRecognition();
+$('add').onclick=()=>{let v=Number($('manualScore').value);if($('manualScore').value.trim()==='')return;addScore(v);$('manualScore').value='';};
+$('manualScore').addEventListener('keydown',e=>{if(e.key==='Enter')$('add').click();});
+$('next').onclick=()=>{if(!finished&&!awaitingDouble){current=1-current;render();}};
+$('undo').onclick=()=>{if(!history.length)return;let h=history.pop();scores[h.player]=h.before;visits[h.player]=Math.max(0,visits[h.player]-1);current=h.player;finished=false;awaitingDouble=false;msg('Letzte Aufnahme zurückgenommen.');render();};
+$('reset').onclick=()=>{if(!confirm('Neues 501-Spiel starten?'))return;scores=[501,501];visits=[0,0];current=0;history=[];finished=false;awaitingDouble=false;msg('Neues Spiel gestartet.');render();};
+if(!supported){$('mic').disabled=true;$('micHint').textContent='Dieser Browser unterstützt keine Web-Spracherkennung. Nutze Chrome/Edge oder die manuelle Eingabe.';}
+render();
+</script>
+</body></html>
